@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đổi Nhiệt Độ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .muted { color: #475569; }
+
+    body.tone-dark {
+      background: #090d16;
+      color: #f8fafc;
+    }
+
+    body.tone-dark .panel {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    body.tone-dark .sub-panel {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    body.tone-dark .muted { color: #94a3b8; }
+
+    body.tone-dark input {
+      background: #090d16;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    body.tone-dark .btn-soft {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    body.tone-dark .btn-soft:hover {
+      background: #334155;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    .nav-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    body.tone-dark .nav-pill.active {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #f8fafc;
+    }
+
+    .slider-wrap {
+      position: relative;
+      padding-top: 28px;
+    }
+
+    .slider-thumb-badge {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: left 0.05s linear;
+    }
+
+    .quiz-opt.correct {
+      border-color: #16a34a !important;
+      background: rgba(22, 163, 74, 0.14) !important;
+      color: #15803d !important;
+    }
+
+    body.tone-dark .quiz-opt.correct { color: #4ade80 !important; }
+
+    .quiz-opt.wrong {
+      border-color: #dc2626 !important;
+      background: rgba(220, 38, 38, 0.14) !important;
+      color: #b91c1c !important;
+    }
+
+    body.tone-dark .quiz-opt.wrong { color: #f87171 !important; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Thanh điều hướng gọn -->
+  <header class="panel sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <button type="button" onclick="openFeature('menu')" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer">
+        <div class="w-10 h-10 rounded-full bg-rose-600 text-white grid place-items-center shrink-0 shadow-sm ring-2 ring-amber-400/70">
+          <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" stroke="#fde047" stroke-width="2" />
+            <path d="M24 14v21" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M24 16c-4.5-2.6-9.5-2.6-13.5 0v17c4-2.6 9-2.6 13.5 0" fill="#fffbeb" fill-opacity="0.92" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+            <path d="M24 16c4.5-2.6 9.5-2.6 13.5 0v17c-4-2.6-9-2.6-13.5 0" fill="#fef3c7" fill-opacity="0.92" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base sm:text-lg font-black tracking-tight">Đổi Nhiệt Độ</h1>
+          <span class="sub-panel px-2.5 py-0.5 rounded-full border border-slate-200 bg-slate-100 text-[11px] font-extrabold tabular-nums">
+            °C • °F • K
+          </span>
+        </div>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <nav aria-label="Menu tính năng" class="hidden md:flex items-center gap-1">
+          <button type="button" data-nav="menu" onclick="openFeature('menu')" class="nav-pill btn-soft active px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">Menu</button>
+          <button type="button" data-nav="converter" onclick="openFeature('converter')" class="nav-pill btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">Quy đổi &amp; Nhiệt kế</button>
+          <button type="button" data-nav="formulas" onclick="openFeature('formulas')" class="nav-pill btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">Công thức chuẩn</button>
+          <button type="button" data-nav="fact" onclick="openFeature('fact')" class="nav-pill btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">Fun fact</button>
+          <button type="button" data-nav="guide" onclick="openFeature('guide')" class="nav-pill btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">Cẩm nang</button>
+          <button type="button" data-nav="quiz" onclick="openFeature('quiz')" class="nav-pill btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">Quiz</button>
+        </nav>
+        <button
+          id="btn-tone-toggle"
+          type="button"
+          onclick="toggleTone()"
+          class="btn-soft px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
+        >
+          Tông: Trắng
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+    <!-- Thông báo sao chép -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-xl border border-slate-700">
+      Đã sao chép
+    </div>
+
+    <!-- Màn hình Menu chính -->
+    <section id="view-menu" class="panel rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div class="space-y-1">
+          <div class="text-xs font-black uppercase tracking-wider text-rose-600">Menu chính</div>
+          <h2 class="text-2xl font-black">Chọn tính năng bạn muốn mở</h2>
+          <p class="text-sm muted">Mỗi nút mở riêng một khu vực để xem gọn gàng, dễ thao tác trên điện thoại và máy tính.</p>
+        </div>
+        <span id="menu-live-temp" class="sub-panel px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold tabular-nums">
+          Hiện tại: 37.00°C
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <button type="button" onclick="openFeature('converter')" class="sub-panel text-left rounded-2xl border-2 border-rose-500/40 hover:border-rose-500 bg-rose-50/40 p-4 space-y-1.5 transition cursor-pointer">
+          <div class="text-xs font-black uppercase text-rose-600">Tính năng 1</div>
+          <div class="text-lg font-black">Quy đổi &amp; Nhiệt kế</div>
+          <p class="text-xs muted leading-relaxed">Đổi °C • °F • K, thanh kéo theo mốc/tuyến tính và nhiệt kế SVG 5 bậc.</p>
+        </button>
+
+        <button type="button" onclick="openFeature('formulas')" class="sub-panel text-left rounded-2xl border border-slate-200 hover:border-sky-500 bg-slate-50 p-4 space-y-1.5 transition cursor-pointer">
+          <div class="text-xs font-black uppercase text-sky-600">Tính năng 2</div>
+          <div class="text-lg font-black">Công thức chuẩn</div>
+          <p class="text-xs muted leading-relaxed">Công thức dùng ÷ và lưu ý cộng 273 chỉ là ước lượng khi đổi sang Kelvin.</p>
+        </button>
+
+        <button type="button" onclick="openFeature('fact')" class="sub-panel text-left rounded-2xl border border-slate-200 hover:border-amber-500 bg-slate-50 p-4 space-y-1.5 transition cursor-pointer">
+          <div class="text-xs font-black uppercase text-amber-600">Tính năng 3</div>
+          <div class="text-lg font-black">Fun fact nhiệt độ</div>
+          <p class="text-xs muted leading-relaxed">Sự thật thú vị về Kelvin (273.15) và nút đổi sự thật khác.</p>
+        </button>
+
+        <button type="button" onclick="openFeature('guide')" class="sub-panel text-left rounded-2xl border border-slate-200 hover:border-emerald-500 bg-slate-50 p-4 space-y-1.5 transition cursor-pointer">
+          <div class="text-xs font-black uppercase text-emerald-600">Tính năng 4</div>
+          <div class="text-lg font-black">Cẩm nang 2 tab</div>
+          <p class="text-xs muted leading-relaxed">Thân nhiệt cơ thể, Heat Index, HACCP và kiến thức Khoa học.</p>
+        </button>
+
+        <button type="button" onclick="openFeature('quiz')" class="sub-panel text-left rounded-2xl border border-slate-200 hover:border-indigo-500 bg-slate-50 p-4 space-y-1.5 transition cursor-pointer">
+          <div class="text-xs font-black uppercase text-indigo-500">Tính năng 5</div>
+          <div class="text-lg font-black">Quiz</div>
+          <p class="text-xs muted leading-relaxed">3 câu hỏi trắc nghiệm kiểm tra nhanh công thức, HACCP và Heat Index.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- Tính năng 1: Quy đổi & Nhiệt kế -->
+    <section id="view-converter" class="feature-view hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black">Quy đổi &amp; Nhiệt kế</h2>
+        <button type="button" onclick="openFeature('menu')" class="btn-soft px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer">← Về Menu</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="lg:col-span-7 panel rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-black">Quy đổi 3 chiều</h3>
+            <button type="button" onclick="setCelsiusPreset(25)" class="btn-soft px-3 py-1 rounded-xl border border-slate-200 bg-slate-100 text-xs font-bold transition cursor-pointer">
+              25°C phòng
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div id="card-c" class="sub-panel rounded-2xl border-2 border-sky-500 bg-sky-50/60 p-3.5 space-y-1.5 transition">
+              <div class="flex items-center justify-between">
+                <label for="c-input" class="text-xs font-black uppercase text-sky-600">Celsius (°C)</label>
+                <button type="button" onclick="copyValue('c')" class="btn-soft px-2 py-0.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer">Copy</button>
+              </div>
+              <input id="c-input" type="number" step="0.01" value="37.00" oninput="handleScaleInput('c', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xl font-black tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+
+            <div id="card-f" class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5 transition">
+              <div class="flex items-center justify-between">
+                <label for="f-input" class="text-xs font-black uppercase text-amber-600">Fahrenheit (°F)</label>
+                <button type="button" onclick="copyValue('f')" class="btn-soft px-2 py-0.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer">Copy</button>
+              </div>
+              <input id="f-input" type="number" step="0.01" value="98.60" oninput="handleScaleInput('f', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xl font-black tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <div id="card-k" class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5 transition">
+              <div class="flex items-center justify-between">
+                <label for="k-input" class="text-xs font-black uppercase text-indigo-500">Kelvin (K)</label>
+                <button type="button" onclick="copyValue('k')" class="btn-soft px-2 py-0.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer">Copy</button>
+              </div>
+              <input id="k-input" type="number" step="0.01" value="310.15" oninput="handleScaleInput('k', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xl font-black tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
+              <div class="flex items-center gap-2">
+                <label for="temp-slider">Thanh kéo nhiệt độ</label>
+                <button id="btn-slider-mode" type="button" onclick="toggleSliderMode()" class="btn-soft px-2.5 py-0.5 rounded-lg border border-slate-300 bg-white text-[11px] font-extrabold cursor-pointer">
+                  Thang: Theo mốc
+                </button>
+              </div>
+              <span id="slider-readout" class="tabular-nums text-rose-600 font-black">37.00°C</span>
+            </div>
+
+            <div class="slider-wrap">
+              <span id="slider-thumb-badge" class="slider-thumb-badge px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold shadow-sm" style="left: 43.75%;">
+                37.00°C
+              </span>
+              <input id="temp-slider" type="range" min="0" max="1000" step="0.5" value="437.5" oninput="handleSliderInput(this.value)" class="w-full accent-rose-600 cursor-pointer block" />
+            </div>
+
+            <div id="slider-ticks" class="relative h-6 text-[10px] sm:text-[11px] font-bold muted tabular-nums pt-1"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setCelsiusPreset(-10)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">-10°C</button>
+            <button type="button" onclick="setCelsiusPreset(0)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">0°C</button>
+            <button type="button" onclick="setCelsiusPreset(25)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">25°C</button>
+            <button type="button" onclick="setCelsiusPreset(37)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">37°C</button>
+            <button type="button" onclick="setCelsiusPreset(50)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">50°C</button>
+            <button type="button" onclick="setCelsiusPreset(75)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">75°C</button>
+            <button type="button" onclick="setCelsiusPreset(100)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">100°C</button>
+            <button type="button" onclick="setCelsiusPreset(500)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">500°C</button>
+            <button type="button" onclick="setCelsiusPreset(1000)" class="btn-soft px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold cursor-pointer">1000°C</button>
+          </div>
+
+          <p id="abs-zero-warning" class="hidden rounded-xl border border-rose-400 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-500">
+            Cảnh báo: Nhiệt độ Kelvin &lt; 0 K (thấp hơn -273.15°C) không hợp lệ. Đã tự giới hạn về 0 K (-273.15°C).
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 panel rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-col items-center justify-between gap-3">
+          <div class="text-center space-y-0.5">
+            <div id="status-label" class="text-xl font-black text-amber-500">Vừa</div>
+            <div id="status-sub" class="text-xs muted font-semibold tabular-nums">37.00°C • 98.60°F • 310.15 K</div>
+          </div>
+
+          <svg viewBox="0 0 260 390" class="w-56 sm:w-60 h-auto overflow-visible" role="img" aria-label="Nhiệt kế 5 bậc">
+            <defs>
+              <clipPath id="tube-clip">
+                <rect x="76" y="38" width="28" height="270" rx="14" />
+              </clipPath>
+            </defs>
+
+            <text x="90" y="24" text-anchor="middle" font-size="15" font-weight="900" fill="#64748b">°C</text>
+            <rect x="68" y="30" width="44" height="286" rx="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="4" />
+
+            <g clip-path="url(#tube-clip)">
+              <rect x="76" y="254" width="28" height="54" fill="#06b6d4" opacity="0.28" />
+              <rect x="76" y="200" width="28" height="54" fill="#22c55e" opacity="0.28" />
+              <rect x="76" y="146" width="28" height="54" fill="#eab308" opacity="0.28" />
+              <rect x="76" y="92" width="28" height="54" fill="#f97316" opacity="0.28" />
+              <rect x="76" y="38" width="28" height="54" fill="#ef4444" opacity="0.28" />
+              <rect id="mercury-rect" x="76" y="173" width="28" height="145" fill="#eab308" />
+            </g>
+
+            <g id="thermometer-ticks"></g>
+
+            <!-- 5 mức vạch + 5 gương mặt -->
+            <g transform="translate(0, 65)">
+              <line x1="114" y1="0" x2="178" y2="0" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="206" cy="0" r="20" fill="#ef4444" />
+              <line x1="195" y1="-6" x2="203" y2="-2" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="217" y1="-6" x2="209" y2="-2" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M197 9 Q206 1 215 9" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <text x="234" y="4" font-size="11" font-weight="800" fill="#ef4444">Nóng</text>
+            </g>
+
+            <g transform="translate(0, 119)">
+              <line x1="114" y1="0" x2="178" y2="0" stroke="#f97316" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="206" cy="0" r="20" fill="#f97316" />
+              <circle cx="199" cy="-4" r="2.3" fill="#ffffff" />
+              <circle cx="213" cy="-4" r="2.3" fill="#ffffff" />
+              <line x1="197" y1="7" x2="215" y2="7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+              <text x="234" y="4" font-size="11" font-weight="800" fill="#f97316">Ấm</text>
+            </g>
+
+            <g transform="translate(0, 173)">
+              <line x1="114" y1="0" x2="178" y2="0" stroke="#eab308" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="206" cy="0" r="20" fill="#eab308" />
+              <circle cx="199" cy="-4" r="2.3" fill="#0f172a" />
+              <circle cx="213" cy="-4" r="2.3" fill="#0f172a" />
+              <path d="M197 4 Q206 13 215 4" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <text x="234" y="4" font-size="11" font-weight="800" fill="#eab308">Vừa</text>
+            </g>
+
+            <g transform="translate(0, 227)">
+              <line x1="114" y1="0" x2="178" y2="0" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="206" cy="0" r="20" fill="#22c55e" />
+              <circle cx="199" cy="-4" r="2.3" fill="#ffffff" />
+              <circle cx="213" cy="-4" r="2.3" fill="#ffffff" />
+              <path d="M198 5 Q206 12 214 5" stroke="#ffffff" stroke-width="2.3" fill="none" stroke-linecap="round" />
+              <text x="234" y="4" font-size="11" font-weight="800" fill="#22c55e">Mát</text>
+            </g>
+
+            <g transform="translate(0, 281)">
+              <line x1="114" y1="0" x2="178" y2="0" stroke="#06b6d4" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="206" cy="0" r="20" fill="#06b6d4" />
+              <line x1="195" y1="-6" x2="203" y2="-2" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="217" y1="-6" x2="209" y2="-2" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M197 9 Q206 1 215 9" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <text x="234" y="4" font-size="11" font-weight="800" fill="#06b6d4">Lạnh</text>
+            </g>
+
+            <!-- Bầu nhiệt kế lớn -->
+            <circle cx="90" cy="336" r="40" fill="#e2e8f0" stroke="#0f172a" stroke-width="4" />
+            <circle id="bulb-circle" cx="90" cy="336" r="32" fill="#eab308" />
+            <ellipse cx="77" cy="322" rx="7" ry="11" fill="#ffffff" opacity="0.45" transform="rotate(-24 77 322)" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tính năng 2: Công thức chuẩn -->
+    <section id="view-formulas" class="feature-view hidden panel rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-black">Công thức chuẩn</h2>
+        <button type="button" onclick="openFeature('menu')" class="btn-soft px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">← Về Menu</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm font-mono font-semibold">
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4">°F = (°C × 9 ÷ 5) + 32</div>
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4">K = °C + 273.15</div>
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4">°C = (°F - 32) × 5 ÷ 9</div>
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4">°C = K - 273.15</div>
+      </div>
+      <p class="rounded-2xl border border-amber-400/60 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm font-semibold leading-relaxed">
+        Lưu ý quan trọng: Cộng số nguyên <strong>273</strong> (K ≈ °C + 273) chỉ là ước lượng gần đúng và chỉ áp dụng khi đổi sang Kelvin; công thức chuẩn dùng chính xác <strong>273.15</strong>.
+      </p>
+    </section>
+
+    <!-- Tính năng 3: Fun fact -->
+    <section id="view-fact" class="feature-view hidden panel rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-black uppercase tracking-wider text-amber-500">Fun fact nhiệt độ</div>
+        <button type="button" onclick="openFeature('menu')" class="btn-soft px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">← Về Menu</button>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p id="fun-fact-text" class="text-sm sm:text-base font-semibold leading-relaxed"></p>
+        <button type="button" onclick="nextFunFact()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold shrink-0 transition cursor-pointer">
+          Đổi sự thật khác
+        </button>
+      </div>
+    </section>
+
+    <!-- Tính năng 4: Cẩm nang 2 tab -->
+    <section id="view-guide" class="feature-view hidden panel rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-black">Cẩm nang 2 tab</h2>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-guide="life" onclick="switchGuide('life')" class="guide-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer">Đời sống &amp; Sức khỏe</button>
+          <button type="button" data-guide="science" onclick="switchGuide('science')" class="guide-btn btn-soft px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-100 cursor-pointer">Khoa học</button>
+          <button type="button" onclick="openFeature('menu')" class="btn-soft px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">← Về Menu</button>
+        </div>
+      </div>
+
+      <div id="guide-life" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="font-black text-rose-600">1. Thân nhiệt cơ thể</div>
+          <p class="muted leading-relaxed">Bình thường: khoảng 36°C – 37,5°C (tùy vị trí đo: trực tràng, miệng, nách, tai).</p>
+          <p class="muted leading-relaxed">Sốt: nhẹ (37–38°C), vừa (38–39°C), cao (39–40°C), rất cao (&gt; 40°C).</p>
+          <p class="muted leading-relaxed">Cảm nắng / sốc nhiệt (&gt; 40°C): đưa vào nơi mát, nới lỏng đồ, làm mát, bù điện giải nếu còn tỉnh, gọi 115 khi nặng.</p>
+        </div>
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="font-black text-amber-600">2. Nhiệt độ cảm nhận (Heat Index)</div>
+          <p class="muted leading-relaxed">&lt; 26,7°C: dưới mức chú ý • 26,7–32,2°C: cần chú ý • 32,2–39,4°C: rất cần chú ý.</p>
+          <p class="muted leading-relaxed">39,4–51,7°C: nguy hiểm • ≥ 51,7°C: cực kỳ nguy hiểm.</p>
+        </div>
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="font-black text-emerald-600">3. Thực phẩm (HACCP)</div>
+          <p class="muted leading-relaxed">Tủ mát: 0°C – 5°C • Kho đông: ≤ -18°C • Giữ nóng: ≥ 60°C • Lõi chín: ≥ 75°C.</p>
+          <p class="muted leading-relaxed">Làm mát 2 bước: 60°C → 21°C (2 giờ), rồi 21°C → 5°C (4 giờ, tổng ≤ 6 giờ).</p>
+        </div>
+      </div>
+
+      <div id="guide-science" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="font-black text-sky-600">Không độ tuyệt đối</div>
+          <p class="muted leading-relaxed">0 K = -273.15°C là giới hạn nhiệt độ thấp nhất theo nhiệt động lực học.</p>
+        </div>
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
+          <div class="font-black text-indigo-500">Điểm giao -40</div>
+          <p class="muted leading-relaxed">-40°C bằng đúng -40°F — nơi duy nhất hai thang đo trùng nhau.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tính năng 5: Quiz 3 câu -->
+    <section id="view-quiz" class="feature-view hidden panel rounded-3xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-black">Quiz</h2>
+        <div class="flex items-center gap-2">
+          <span id="quiz-score" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-xs font-extrabold tabular-nums">Điểm: 0 / 3</span>
+          <button type="button" onclick="resetQuiz()" class="btn-soft px-3 py-1 rounded-xl border border-slate-200 bg-slate-100 text-xs font-bold cursor-pointer">Làm lại</button>
+          <button type="button" onclick="openFeature('menu')" class="btn-soft px-3 py-1 rounded-xl border border-slate-300 bg-slate-100 text-xs font-bold cursor-pointer">← Về Menu</button>
+        </div>
+      </div>
+      <div id="quiz-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+    </section>
+  </main>
+
+  <script>
+    const TONE_KEY = 'temp_hub_tone_v1';
+    const SLIDER_STOPS = [-10, 0, 25, 37, 50, 75, 100, 500, 1000];
+    const MIN_C = -273.15;
+    const MAX_C = 1000;
+    let sliderMode = 'stops';
+    let currentC = 37;
+    let activeInput = 'c';
+
+    const FUN_FACTS = [
+      'Sự thật Kelvin: Khi đổi từ °C sang K, cộng 273 chỉ là ước lượng nhanh; công thức chuẩn là cộng chính xác 273.15.',
+      'Ở -40°C, nhiệt độ Celsius và Fahrenheit bằng nhau (-40°F).',
+      'Nước tinh khiết đóng băng ở 0°C (273.15 K) và sôi ở 100°C (373.15 K) ở áp suất chuẩn.'
+    ];
+    let factIndex = 0;
+
+    const QUIZ_DATA = [
+      {
+        q: '1. Công thức chuẩn đổi °C sang K là gì?',
+        opts: ['K = °C + 273.15', 'K = °C - 273.15', 'K = (°C × 9 ÷ 5) + 32'],
+        ans: 0,
+        note: 'Cộng 273 chỉ là ước lượng; chuẩn là + 273.15.'
+      },
+      {
+        q: '2. Nhiệt độ kho đông HACCP thường là bao nhiêu?',
+        opts: ['0°C – 5°C', '≤ -18°C', '≥ 75°C'],
+        ans: 1,
+        note: 'Kho đông giữ ở ≤ -18°C.'
+      },
+      {
+        q: '3. Mức Heat Index ≥ 51,7°C thuộc nhóm nào?',
+        opts: ['Cần chú ý', 'Nguy hiểm', 'Cực kỳ nguy hiểm'],
+        ans: 2,
+        note: '≥ 51,7°C là cực kỳ nguy hiểm.'
+      }
+    ];
+    const quizAnswered = {};
+
+    const round2 = (v) => Math.round(v * 100) / 100;
+    const cToF = (c) => (c * 9) / 5 + 32;
+    const fToC = (f) => ((f - 32) * 5) / 9;
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 1400);
+    }
+
+    function applyTone(tone) {
+      const isDark = tone === 'dark';
+      document.body.classList.toggle('tone-dark', isDark);
+      const btn = document.getElementById('btn-tone-toggle');
+      if (btn) btn.textContent = isDark ? 'Tông: Đen' : 'Tông: Trắng';
+      try { localStorage.setItem(TONE_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function toggleTone() {
+      applyTone(document.body.classList.contains('tone-dark') ? 'light' : 'dark');
+    }
+
+    function openFeature(name) {
+      const menuEl = document.getElementById('view-menu');
+      if (menuEl) menuEl.classList.toggle('hidden', name !== 'menu');
+      document.querySelectorAll('.feature-view').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `view-${name}`);
+      });
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.nav === name);
+      });
+      const menuTemp = document.getElementById('menu-live-temp');
+      if (menuTemp) menuTemp.textContent = `Hiện tại: ${round2(currentC).toFixed(2)}°C`;
+    }
+
+    function celsiusToSliderPos(c) {
+      const clamped = Math.max(MIN_C, Math.min(MAX_C, c));
+      if (sliderMode === 'linear') return ((clamped - MIN_C) / (MAX_C - MIN_C)) * 1000;
+      if (clamped <= SLIDER_STOPS[0]) {
+        const span = SLIDER_STOPS[0] - MIN_C;
+        return Math.max(0, ((clamped - MIN_C) / span) * 60);
+      }
+      for (let i = 0; i < SLIDER_STOPS.length - 1; i++) {
+        const a = SLIDER_STOPS[i];
+        const b = SLIDER_STOPS[i + 1];
+        if (clamped <= b) {
+          const segStart = 60 + (i * 940) / (SLIDER_STOPS.length - 1);
+          const segEnd = 60 + ((i + 1) * 940) / (SLIDER_STOPS.length - 1);
+          return segStart + ((clamped - a) / (b - a)) * (segEnd - segStart);
+        }
+      }
+      return 1000;
+    }
+
+    function sliderPosToCelsius(pos) {
+      const p = Math.max(0, Math.min(1000, Number(pos) || 0));
+      if (sliderMode === 'linear') return MIN_C + (p / 1000) * (MAX_C - MIN_C);
+      if (p <= 60) return MIN_C + (p / 60) * (SLIDER_STOPS[0] - MIN_C);
+      const n = SLIDER_STOPS.length - 1;
+      const segLen = 940 / n;
+      const idx = Math.min(n - 1, Math.floor((p - 60) / segLen));
+      const segStart = 60 + idx * segLen;
+      return SLIDER_STOPS[idx] + ((p - segStart) / segLen) * (SLIDER_STOPS[idx + 1] - SLIDER_STOPS[idx]);
+    }
+
+    function configureSliderAndTicks() {
+      const ticksEl = document.getElementById('slider-ticks');
+      const modeBtn = document.getElementById('btn-slider-mode');
+      if (modeBtn) modeBtn.textContent = sliderMode === 'stops' ? 'Thang: Theo mốc' : 'Thang: Tuyến tính';
+      if (!ticksEl) return;
+
+      if (sliderMode === 'linear') {
+        const stops = [-273.15, 0, 250, 500, 750, 1000];
+        ticksEl.innerHTML = stops.map((val) => {
+          const pct = ((val - MIN_C) / (MAX_C - MIN_C)) * 100;
+          return `<span style="position:absolute;left:${pct}%;transform:translateX(-50%);white-space:nowrap;">${val}°C</span>`;
+        }).join('');
+        return;
+      }
+
+      const compactHide = new Set([50, 75, 500]);
+      ticksEl.innerHTML = SLIDER_STOPS.map((val, i) => {
+        const pct = (60 + (i * 940) / (SLIDER_STOPS.length - 1)) / 10;
+        const hideClass = compactHide.has(val) ? 'hidden sm:inline' : '';
+        return `<span class="${hideClass}" style="position:absolute;left:${pct}%;transform:translateX(-50%);white-space:nowrap;">${val}°C</span>`;
+      }).join('');
+    }
+
+    function toggleSliderMode() {
+      sliderMode = sliderMode === 'stops' ? 'linear' : 'stops';
+      configureSliderAndTicks();
+      syncUI('c', false);
+    }
+
+    function renderSvgTicks() {
+      const g = document.getElementById('thermometer-ticks');
+      if (!g || g.childElementCount > 0) return;
+      const ns = 'http://www.w3.org/2000/svg';
+      for (let i = 0; i <= 20; i++) {
+        const y = 304 - i * 12;
+        const isMajor = i % 5 === 0;
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', '114');
+        line.setAttribute('y1', String(y));
+        line.setAttribute('x2', isMajor ? '132' : '124');
+        line.setAttribute('y2', String(y));
+        line.setAttribute('stroke', '#64748b');
+        line.setAttribute('stroke-width', isMajor ? '2' : '1.2');
+        g.appendChild(line);
+      }
+    }
+
+    function getTier(c) {
+      if (c < 10) return { label: 'Lạnh', color: '#06b6d4', y: 281 };
+      if (c < 22) return { label: 'Mát', color: '#22c55e', y: 227 };
+      if (c <= 37.5) return { label: 'Vừa', color: '#eab308', y: 173 };
+      if (c < 45) return { label: 'Ấm', color: '#f97316', y: 119 };
+      return { label: 'Nóng', color: '#ef4444', y: 65 };
+    }
+
+    function syncUI(source, clamped) {
+      const f = cToF(currentC);
+      const k = Math.max(0, currentC + 273.15);
+      const cText = `${round2(currentC).toFixed(2)}°C`;
+
+      const menuTemp = document.getElementById('menu-live-temp');
+      if (menuTemp) menuTemp.textContent = `Hiện tại: ${cText}`;
+
+      const inC = document.getElementById('c-input');
+      const inF = document.getElementById('f-input');
+      const inK = document.getElementById('k-input');
+      if (inC && source !== 'c') inC.value = round2(currentC).toFixed(2);
+      if (inF && source !== 'f') inF.value = round2(f).toFixed(2);
+      if (inK && source !== 'k') inK.value = round2(k).toFixed(2);
+
+      const pos = celsiusToSliderPos(currentC);
+      const slider = document.getElementById('temp-slider');
+      if (slider && source !== 'slider') slider.value = String(pos);
+
+      const pct = Math.max(2, Math.min(98, pos / 10));
+      const badge = document.getElementById('slider-thumb-badge');
+      const readout = document.getElementById('slider-readout');
+      if (badge) { badge.style.left = `${pct}%`; badge.textContent = cText; }
+      if (readout) readout.textContent = cText;
+
+      const warn = document.getElementById('abs-zero-warning');
+      if (warn) warn.classList.toggle('hidden', !clamped);
+
+      const tier = getTier(currentC);
+      const statusLabel = document.getElementById('status-label');
+      const statusSub = document.getElementById('status-sub');
+      if (statusLabel) { statusLabel.textContent = tier.label; statusLabel.style.color = tier.color; }
+      if (statusSub) statusSub.textContent = `${cText} • ${round2(f).toFixed(2)}°F • ${round2(k).toFixed(2)} K`;
+
+      const mercury = document.getElementById('mercury-rect');
+      const bulb = document.getElementById('bulb-circle');
+      if (mercury) {
+        mercury.setAttribute('y', String(tier.y));
+        mercury.setAttribute('height', String(318 - tier.y));
+        mercury.setAttribute('fill', tier.color);
+      }
+      if (bulb) bulb.setAttribute('fill', tier.color);
+
+      activeInput = source;
+      ['c', 'f', 'k'].forEach((s) => {
+        const card = document.getElementById(`card-${s}`);
+        if (!card) return;
+        card.classList.toggle('border-2', s === activeInput);
+        card.classList.toggle('border-sky-500', s === 'c' && activeInput === 'c');
+        card.classList.toggle('border-amber-500', s === 'f' && activeInput === 'f');
+        card.classList.toggle('border-indigo-500', s === 'k' && activeInput === 'k');
+      });
+    }
+
+    function handleScaleInput(scale, raw) {
+      const val = parseFloat(raw);
+      if (Number.isNaN(val)) return;
+      let nextC = currentC;
+      if (scale === 'c') nextC = val;
+      if (scale === 'f') nextC = fToC(val);
+      if (scale === 'k') nextC = val - 273.15;
+
+      const clamped = nextC < MIN_C;
+      currentC = Math.max(MIN_C, Math.min(MAX_C, nextC));
+      syncUI(scale, clamped);
+    }
+
+    function handleSliderInput(raw) {
+      currentC = sliderPosToCelsius(raw);
+      syncUI('slider', false);
+    }
+
+    function setCelsiusPreset(val) {
+      currentC = Math.max(MIN_C, Math.min(MAX_C, val));
+      syncUI('c', false);
+    }
+
+    function copyValue(scale) {
+      const map = { c: 'c-input', f: 'f-input', k: 'k-input' };
+      const unit = { c: '°C', f: '°F', k: ' K' };
+      const el = document.getElementById(map[scale]);
+      if (!el) return;
+      const text = `${el.value}${unit[scale]}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(`Đã sao chép: ${text}`);
+    }
+
+    function nextFunFact() {
+      factIndex = (factIndex + 1) % FUN_FACTS.length;
+      const el = document.getElementById('fun-fact-text');
+      if (el) el.textContent = FUN_FACTS[factIndex];
+    }
+
+    function switchGuide(tab) {
+      document.getElementById('guide-life').classList.toggle('hidden', tab !== 'life');
+      document.getElementById('guide-science').classList.toggle('hidden', tab !== 'science');
+      document.querySelectorAll('.guide-btn').forEach((btn) => {
+        const active = btn.dataset.guide === tab;
+        btn.className = active
+          ? 'guide-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer'
+          : 'guide-btn btn-soft px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-100 cursor-pointer';
+      });
+    }
+
+    function renderQuiz() {
+      const wrap = document.getElementById('quiz-list');
+      if (!wrap) return;
+      wrap.innerHTML = QUIZ_DATA.map((item, qi) => `
+        <div class="sub-panel rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div class="text-xs sm:text-sm font-extrabold">${item.q}</div>
+          <div class="space-y-1.5">
+            ${item.opts.map((opt, oi) => `
+              <button type="button" id="q-${qi}-o-${oi}" onclick="answerQuiz(${qi}, ${oi})" class="quiz-opt btn-soft w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold cursor-pointer transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <p id="q-${qi}-note" class="hidden text-[11px] font-semibold muted"></p>
+        </div>
+      `).join('');
+      updateQuizScore();
+    }
+
+    function answerQuiz(qi, oi) {
+      if (quizAnswered[qi] !== undefined) return;
+      quizAnswered[qi] = oi;
+      const item = QUIZ_DATA[qi];
+      item.opts.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${qi}-o-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        if (idx === item.ans) btn.classList.add('correct');
+        else if (idx === oi) btn.classList.add('wrong');
+      });
+      const note = document.getElementById(`q-${qi}-note`);
+      if (note) { note.textContent = item.note; note.classList.remove('hidden'); }
+      updateQuizScore();
+    }
+
+    function updateQuizScore() {
+      let score = 0;
+      QUIZ_DATA.forEach((item, qi) => { if (quizAnswered[qi] === item.ans) score++; });
+      const el = document.getElementById('quiz-score');
+      if (el) el.textContent = `Điểm: ${score} / ${QUIZ_DATA.length}`;
+    }
+
+    function resetQuiz() {
+      Object.keys(quizAnswered).forEach((k) => delete quizAnswered[k]);
+      renderQuiz();
+    }
+
+    (function init() {
+      let tone = 'light';
+      try { tone = localStorage.getItem(TONE_KEY) || 'light'; } catch (e) {}
+      applyTone(tone);
+      configureSliderAndTicks();
+      renderSvgTicks();
+      document.getElementById('fun-fact-text').textContent = FUN_FACTS[0];
+      syncUI('c', false);
+      renderQuiz();
+      openFeature('menu');
+    })();
+  </script>
+</body>
+</html>
